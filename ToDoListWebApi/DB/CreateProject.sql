@@ -1,6 +1,6 @@
-?USE [master]
+USE [master]
 GO
-/****** Object:  Database [Project2]    Script Date: 31/08/2025 00:16:35 ******/
+/****** Object:  Database [Project2]    Script Date: 28/09/2025 11:44:27 ******/
 CREATE DATABASE [Project2]
  CONTAINMENT = NONE
  ON  PRIMARY 
@@ -82,7 +82,7 @@ ALTER DATABASE [Project2] SET QUERY_STORE (OPERATION_MODE = READ_WRITE, CLEANUP_
 GO
 USE [Project2]
 GO
-/****** Object:  Table [dbo].[tasks]    Script Date: 31/08/2025 00:16:36 ******/
+/****** Object:  Table [dbo].[tasks]    Script Date: 28/09/2025 11:44:27 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -96,7 +96,7 @@ CREATE TABLE [dbo].[tasks](
 	[userID] [int] NOT NULL
 ) ON [PRIMARY]
 GO
-/****** Object:  Table [dbo].[users]    Script Date: 31/08/2025 00:16:36 ******/
+/****** Object:  Table [dbo].[users]    Script Date: 28/09/2025 11:44:27 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -112,7 +112,7 @@ ALTER TABLE [dbo].[tasks] ADD  CONSTRAINT [DF_tasks_isCompleted]  DEFAULT ((0)) 
 GO
 ALTER TABLE [dbo].[tasks] ADD  CONSTRAINT [DF_tasks_isDeleted]  DEFAULT ((0)) FOR [isDeleted]
 GO
-/****** Object:  StoredProcedure [dbo].[AddNewTask]    Script Date: 31/08/2025 00:16:36 ******/
+/****** Object:  StoredProcedure [dbo].[AddNewTask]    Script Date: 28/09/2025 11:44:27 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -122,7 +122,7 @@ AS
 	insert into tasks (title,description,userID) values (@title,@description,@loginID)
 
 GO
-/****** Object:  StoredProcedure [dbo].[CheckDuplicateUserName]    Script Date: 31/08/2025 00:16:36 ******/
+/****** Object:  StoredProcedure [dbo].[CheckDuplicateUserName]    Script Date: 28/09/2025 11:44:27 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -131,7 +131,7 @@ CREATE PROCEDURE [dbo].[CheckDuplicateUserName] @loginID nvarchar(50)
 AS
 select loginID from users where loginID=@loginID
 GO
-/****** Object:  StoredProcedure [dbo].[CreateNewUser]    Script Date: 31/08/2025 00:16:36 ******/
+/****** Object:  StoredProcedure [dbo].[CreateNewUser]    Script Date: 28/09/2025 11:44:27 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -140,17 +140,27 @@ create procedure [dbo].[CreateNewUser] @name nvarchar(50), @loginID nvarchar(50)
 	AS
 	insert into users (name, loginID, password) values (@name,@loginID,@password);
 GO
-/****** Object:  StoredProcedure [dbo].[GetAllTasks]    Script Date: 31/08/2025 00:16:36 ******/
+/****** Object:  StoredProcedure [dbo].[DeleteTask]    Script Date: 28/09/2025 11:44:27 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
-create procedure [dbo].[GetAllTasks] @loginID as nvarchar(50)
+Create procedure [dbo].[DeleteTask] @taskId int
+as 
+
+update tasks set isDeleted=1 where id=@taskId
+GO
+/****** Object:  StoredProcedure [dbo].[GetAllTasks]    Script Date: 28/09/2025 11:44:27 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE procedure [dbo].[GetAllTasks] @loginID as nvarchar(50)
 AS
-select * from tasks where userID=@loginID
+select * from tasks where userID=@loginID and isDeleted=0
 
 GO
-/****** Object:  StoredProcedure [dbo].[Login]    Script Date: 31/08/2025 00:16:36 ******/
+/****** Object:  StoredProcedure [dbo].[Login]    Script Date: 28/09/2025 11:44:27 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -160,12 +170,12 @@ AS
 select * from users where loginID=@loginID and password=@password
 
 GO
-/****** Object:  StoredProcedure [dbo].[UpdateTask]    Script Date: 31/08/2025 00:16:36 ******/
+/****** Object:  StoredProcedure [dbo].[UpdateTask]    Script Date: 28/09/2025 11:44:27 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
-create procedure [dbo].[UpdateTask] 
+CREATE procedure [dbo].[UpdateTask] 
 @id as int,
 @title as nvarchar(50),
 @description as nvarchar(50),
@@ -179,8 +189,7 @@ AS
 	isCompleted=@iscompleted, 
 	isDeleted=@isDeleted
 	where id=@id
-	select * from tasks 
-	where id=@id;
+	select * from tasks where id=@id
 GO
 USE [master]
 GO
